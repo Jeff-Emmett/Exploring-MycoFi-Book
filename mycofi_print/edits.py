@@ -26,8 +26,10 @@ from .layout import (BODY_LEADING, BODY_SIZE, HEAD_SIZE, LINK_GREEN, TITLE_SIZE,
 DROPPED = 2                       # orig pages 1-2 are removed
 FIRST_FOLIO_ORIG = 9              # no folios on front matter before CONTENTS
 # InDesign Links folder (not in the repo, 591 MB): see SOURCES.md.
-LINKS = Path(os.environ.get("MYCOFI_LINKS",
-                            "/mnt/c/Users/jeffe/Downloads/BOOK_Mycofi Pages_Full_Draft/Links"))
+_LINKS_CANDIDATES = ("/mnt/c/Users/jeffe/Downloads/BOOK_Mycofi Pages_Full_Draft/Links",
+                     "/mnt/c/Users/jeffe/Downloads-unsynced-20261103/BOOK_Mycofi Pages_Full_Draft/Links")
+LINKS = Path(os.environ.get("MYCOFI_LINKS") or next(
+    (c for c in _LINKS_CANDIDATES if Path(c).is_dir()), _LINKS_CANDIDATES[0]))
 LIG = {"ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"}
 
 DISOBEY = Path(__file__).resolve().parent.parent / "source" / "images" / "disobey-mushroom.png"
@@ -84,7 +86,7 @@ def folios(doc: fitz.Document, fonts: Fonts) -> None:
         pill = fitz.Rect(cx - w / 2 - 5, cy - 6, cx + w / 2 + 5, cy + 6)
         if any(pill.intersects(fitz.Rect(b[:4])) for b in page.get_text("words")):
             raise SystemExit(f"orig p{orig}: text runs into the folio")
-        rounded_rect(page, pill, 6, fill=(1, 1, 1), opacity=0.85)
+        rounded_rect(page, pill, 6, fill=(1, 1, 1))      # opaque: printers reject transparency
         text(page, fonts, (cx, cy + 2.6), label, font="mono", size=FOLIO_SIZE, align="center")
 
 
@@ -553,6 +555,23 @@ def _fung_sticker(page: fitz.Page) -> None:
     tw.write_text(page, color=(1, 1, 1), morph=(origin, fitz.Matrix(sx, 0, 0, 0.98, 0, 0)))
 
 
+def opaque_png(path: Path, bg, rect: fitz.Rect, ppi: int = 400,
+               resample=Image.LANCZOS) -> bytes:
+    """PNG with any alpha composited onto ``bg`` (printers reject soft masks),
+    resampled to ``ppi`` at its placed size if it is finer than that."""
+    with Image.open(path) as im:
+        im = im.convert("RGBA")
+        flat = Image.new("RGBA", im.size, tuple(round(c * 255) for c in bg) + (255,))
+        flat.alpha_composite(im)
+        flat = flat.convert("RGB")
+    px = round(rect.width / 72 * ppi)
+    if flat.width > px:
+        flat = flat.resize((px, round(px * flat.height / flat.width)), resample)
+    buf = io.BytesIO()
+    flat.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
 def p78_rooted(doc: fitz.Document, orig_index: int, fonts: Fonts) -> None:
     src = fitz.open()
     src.insert_pdf(doc, from_page=orig_index, to_page=orig_index)
@@ -569,7 +588,8 @@ def p78_rooted(doc: fitz.Document, orig_index: int, fonts: Fonts) -> None:
     rounded_rect(page, box, 14, fill=SPORE_YELLOW)
     qr_side = 86.0
     qr = fitz.Rect(box.x1 - 8 - qr_side, box.y0 + 8, box.x1 - 8, box.y0 + 8 + qr_side)
-    page.insert_image(qr, filename=str(LINKS / "MycoFi Linktree QR.png"))
+    page.insert_image(qr, stream=opaque_png(LINKS / "MycoFi Linktree QR.png", SPORE_YELLOW,
+                                            qr, resample=Image.NEAREST))
     cta = wrap([Run("Join the community and contribute your two spores:", "medium")],
                fonts, 12.0, qr.x0 - box.x0 - 30)
     y = draw_lines(page, cta, fonts, 12.0, box.x0 + 16, box.y0 + 36, 16.0)
@@ -589,7 +609,7 @@ def p78_rooted(doc: fitz.Document, orig_index: int, fonts: Fonts) -> None:
     d_w = d_h * aspect
     page.insert_image(fitz.Rect(slot.x0 + (slot.width - d_w) / 2, slot.y0 + (slot.height - d_h) / 2,
                                 slot.x0 + (slot.width + d_w) / 2, slot.y0 + (slot.height + d_h) / 2),
-                      filename=str(DISOBEY))
+                      stream=opaque_png(DISOBEY, (1, 1, 1), fitz.Rect(0, 0, d_w, d_h)))
 
     # Meme, from the high-res original, resampled to 400 ppi at its placed size.
     meme = Image.open(LINKS / "always has been - high res.png").convert("RGB")

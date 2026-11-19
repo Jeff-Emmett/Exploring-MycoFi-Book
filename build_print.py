@@ -23,7 +23,7 @@ from pathlib import Path
 import fitz
 import pikepdf
 
-from mycofi_print import bleed, checks, cover, edits, pdffix
+from mycofi_print import bleed, checks, cover, edits, pdffix, printsafe
 from mycofi_print.fonts import BASE_PDF, Fonts
 from mycofi_print.geometry import BLEED, PT_PER_IN, TRIM_H, TRIM_W, blank_page
 from mycofi_print.glossary import append_glossary
@@ -80,15 +80,25 @@ def edited_book(fonts: Fonts) -> bytes:
 def platform_pdf(book: bytes, platform: str, isbn: str | None, fonts: Fonts) -> Path:
     doc = fitz.open("pdf", book)
     edits.p6_edition(doc[edits.phys(6) - 1], fonts, isbn)
+    if platform != "web":
+        print(f"  ink limit {printsafe.TAC_LIMIT:.0%}: {printsafe.ink_limit(doc)}")
     data = doc.tobytes(garbage=4, deflate=True)
     pdf = pikepdf.open(io.BytesIO(data))
     pdffix.crop_for(pdf, platform)
+    if platform != "web":
+        print(f"  DeviceN images -> CMYK: {printsafe.plain_cmyk(pdf)}")
+        printsafe.zero_origin(pdf)
+        printsafe.assert_opaque(pdf)
     if platform == "web":
         pdf.Root.PageLayout = pikepdf.Name.TwoPageRight
     out = OUT_DIR / f"ExploringMycoFi_interior_{platform}.pdf"
     pdf.docinfo["/Title"] = "Exploring MycoFi: Mycelial Design Patterns for Web3 and Beyond"
     pdf.docinfo["/Author"] = "Jeff Emmett & Jessica Zartler"
-    pdf.save(out, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
+    # Print: no object streams (PDF 1.4 structure) - the most conservative for RIPs.
+    mode = (pikepdf.ObjectStreamMode.generate if platform == "web"
+            else pikepdf.ObjectStreamMode.disable)
+    pdf.save(out, compress_streams=True, object_stream_mode=mode,
+             min_version="1.4", force_version=None if platform == "web" else "1.4")
     return out
 
 
