@@ -52,6 +52,7 @@ def edited_book(fonts: Fonts) -> bytes:
     edits.p78_rooted(doc, 77, fonts)
     edits.p4_title_art(page(4))
     edits.p6_cc_badge(page(6))
+    edits.p8_stained_glass(page(8))
     edits.p9_contents(page(9), fonts, glossary_first_orig=n_base + 1)
     edits.p10_p11_praise(page(10), page(11), fonts)
     edits.p13_note(page(13), fonts)

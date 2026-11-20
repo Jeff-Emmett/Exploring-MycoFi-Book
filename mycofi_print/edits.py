@@ -602,6 +602,25 @@ def p6_cc_badge(page: fitz.Page) -> None:
                                                   CC_BADGE, ppi=500))
 
 
+# p8 stained-glass window: three 153 ppi tiles in the export, one 260 ppi original
+# here. Registered against the export (NCC 0.977): source height = frame height,
+# frame starts 109 source px in from the left edge.
+
+STAINED_GLASS = fitz.Rect(55.6, 55.15, 403.22, 610.85)
+STAINED_GLASS_X0 = 109
+
+
+def p8_stained_glass(page: fitz.Page) -> None:
+    path = LINKS / "64a.png"
+    with Image.open(path) as im:
+        h = im.height
+    k = h / STAINED_GLASS.height                             # source px per pt
+    crop = (STAINED_GLASS_X0, 0, STAINED_GLASS_X0 + round(STAINED_GLASS.width * k), h)
+    remove_images(page, STAINED_GLASS + (2, 2, -2, -2))
+    page.insert_image(STAINED_GLASS, keep_proportion=False,
+                      stream=opaque_png(path, (1, 1, 1), STAINED_GLASS, crop=crop))
+
+
 def p78_rooted(doc: fitz.Document, orig_index: int, fonts: Fonts) -> None:
     src = fitz.open()
     src.insert_pdf(doc, from_page=orig_index, to_page=orig_index)
