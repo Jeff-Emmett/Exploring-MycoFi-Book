@@ -165,7 +165,7 @@ def zero_origin(pdf: pikepdf.Pdf) -> None:
                 b = [float(v) for v in page.obj[key]]
                 page.obj[key] = pikepdf.Array([b[0] - x0, b[1] - y0, b[2] - x0, b[3] - y0])
         page.obj.CropBox = page.obj.MediaBox
-        if "/Annots" in page.obj:
+        if len(page.obj.get("/Annots", [])):
             raise SystemExit("zero_origin: page has annotations; shift their /Rect too")
 
 

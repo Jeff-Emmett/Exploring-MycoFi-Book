@@ -57,9 +57,9 @@ def clean(s: str) -> str:
 
 FOLIO_SIZE = 7.81
 FOLIO_INSET = 46.0        # pill centre from the outside trim (0.64")
-FOLIO_RISE = 38.0         # pill centre above the bottom trim: the pill sits just inside
-                          # the 0.42" coloured frame, its number 0.5" clear of the trim
-                          # (meets Lulu's safety margin; KDP needs 0.25")
+FOLIO_RISE = 41.0         # pill centre above the bottom trim: the pill sits just inside
+                          # the 0.42" coloured frame, its number's bbox 0.51" clear of the
+                          # trim (Lulu's safety margin is 0.5"; 38 measured 0.47")
 
 
 def folios(doc: fitz.Document, fonts: Fonts) -> None:
@@ -556,20 +556,50 @@ def _fung_sticker(page: fitz.Page) -> None:
 
 
 def opaque_png(path: Path, bg, rect: fitz.Rect, ppi: int = 400,
-               resample=Image.LANCZOS) -> bytes:
+               resample=Image.LANCZOS, crop: tuple[int, int, int, int] | None = None) -> bytes:
     """PNG with any alpha composited onto ``bg`` (printers reject soft masks),
-    resampled to ``ppi`` at its placed size if it is finer than that."""
+    optionally cropped (source px), resampled to ``ppi`` at its placed size if it
+    is finer than that."""
     with Image.open(path) as im:
         im = im.convert("RGBA")
         flat = Image.new("RGBA", im.size, tuple(round(c * 255) for c in bg) + (255,))
         flat.alpha_composite(im)
         flat = flat.convert("RGB")
+    if crop:
+        flat = flat.crop(crop)
     px = round(rect.width / 72 * ppi)
     if flat.width > px:
         flat = flat.resize((px, round(px * flat.height / flat.width)), resample)
     buf = io.BytesIO()
     flat.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+# ---- p4 title art, p6 CC badge: high-res originals ----------------------------
+# The designer export carries both at ~153 ppi (Lulu: "below 200 PPI, pages 2 and 4").
+# Frames measured from the export; the title art's crop registered against it
+# (normalized cross-correlation 0.95): full frame width, top 10pt above the frame.
+
+TITLE_ART = fitz.Rect(83.18, 100.21, 407.96, 326.92)
+TITLE_ART_TOP = 10.0
+CC_BADGE = fitz.Rect(101.52, 447.72, 219.26, 489.04)
+
+
+def p4_title_art(page: fitz.Page) -> None:
+    path = LINKS / "Group 1000002205.png"
+    with Image.open(path) as im:
+        w = im.width
+    k = w / TITLE_ART.width                                  # source px per pt
+    crop = (0, round(TITLE_ART_TOP * k), w, round((TITLE_ART_TOP + TITLE_ART.height) * k))
+    remove_images(page, TITLE_ART + (2, 2, -2, -2))
+    page.insert_image(TITLE_ART, stream=opaque_png(path, (1, 1, 1), TITLE_ART, crop=crop),
+                      keep_proportion=False)
+
+
+def p6_cc_badge(page: fitz.Page) -> None:
+    remove_images(page, CC_BADGE + (2, 2, -2, -2))
+    page.insert_image(CC_BADGE, stream=opaque_png(LINKS / "CC_BY-SA_icon.svg.png", (1, 1, 1),
+                                                  CC_BADGE, ppi=500))
 
 
 def p78_rooted(doc: fitz.Document, orig_index: int, fonts: Fonts) -> None:
