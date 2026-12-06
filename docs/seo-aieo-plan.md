@@ -18,7 +18,7 @@ https://www.amazon.ca/Exploring-MycoFi-Mycelial-Design-Patterns/dp/B0HRQ8CJBP
 
 ## Done in code
 
-- mycofi.earth: `/book` page (Book + FAQPage JSON-LD, Amazon.ca as the primary action),
+- mycofi.earth: `/buy-book` page (old /book 308s there) (Book + FAQPage JSON-LD, Amazon.ca as the primary action),
   every Buy button → Amazon.ca, home title names the book, canonicals, `sitemap.xml`,
   `robots.txt`, `llms.txt`, IndexNow key. (mycofi-earth-website dev af421c2)
 - book.mycofi.earth: description, canonical, OG, JSON-LD, visible "Buy paperback" link,
@@ -82,16 +82,16 @@ Sustainable Development, whichever KDP offers).
 9. **Open Library**: fix author "Web3 Friends" → Jeff Emmett, Jessica Zartler; add the 2nd
    edition (ISBN 9798141997228). Open Library is in most LLM training sets.
 10. **Wikidata**: items for the work and the 2nd edition (ISBN, authors, publication date,
-    official website mycofi.earth/book). Feeds Google's Knowledge Graph and LLMs.
+    official website mycofi.earth/buy-book). Feeds Google's Knowledge Graph and LLMs.
 11. **Greenpill PDF** (greenpill.network/pdf/mycofi.pdf ranks #1 for "mycofi book"; its
     PDF title reads "Mycofi Pages_Full_Draft.indd"): ask them to replace it with the
-    2nd-edition PDF, ideally one whose credits page links mycofi.earth/book and Amazon.ca.
+    2nd-edition PDF, ideally one whose credits page links mycofi.earth/buy-book and Amazon.ca.
 
 ## What to expect
 
 No one can promise a position. Google geo-targets Amazon: searchers in Canada get
 amazon.ca, US searchers get amazon.com (same ASIN, both linked from /book). With the
 listing filled in and the ranked pages above linking to it, the Amazon page should reach
-the top of google.ca within weeks; mycofi.earth/book should hold the next spot. AI answer
+the top of google.ca within weeks; mycofi.earth/buy-book should hold the next spot. AI answer
 engines follow the same sources plus llms.txt and the JSON-LD; re-test in ChatGPT,
 Perplexity, Gemini and Claude a month after the links change.
