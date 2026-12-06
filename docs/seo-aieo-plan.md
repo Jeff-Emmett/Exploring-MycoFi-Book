@@ -26,18 +26,22 @@ https://www.amazon.ca/Exploring-MycoFi-Mycelial-Design-Patterns/dp/B0HRQ8CJBP
 
 ## Amazon listing (KDP → Bookshelf → Edit paperback details)
 
-Description (KDP accepts this HTML):
+Description: the back cover (`mycofi_print/cover.py`) plus the chapter pairings, with the
+endorsements in full. KDP forbids URLs and contact details in descriptions, so none here.
+In the KDP editor, paste into the HTML/source view (KDP allows p, b, i, br, ul, li, h4-h6;
+4,000 characters max; this is ~2,300).
 
 ```html
-<p><b>Exploring MycoFi: Mycelial Design Patterns for Web3 &amp; Beyond</b> guides readers on an underground exploration into the world wise web of mycelial networks, the most prolific producers of public goods on Earth. This book examines how the evolutionary adaptability of fungi could help us imagine biomimetic alternatives to status-quo economic systems that demand infinite growth on a finite planet.</p>
+<p><b>Exploring MycoFi: Mycelial Design Patterns for Web3 and Beyond</b> guides readers on an underground exploration into the world wise web of mycelial networks, the most prolific producers of public goods on Earth. This book examines how the evolutionary adaptability of fungi could help us imagine biomimetic alternatives to status-quo economic systems that demand infinite growth on a finite planet.</p>
 <p>MycoFi (mycelial finance) translates six design patterns of mycelial ecologies to Web3 economies:</p>
 <ul><li>Network Infrastructure</li><li>Fractal Nature</li><li>Emergent Coordination</li><li>Dynamic Flow</li><li>Mutual Reciprocity</li><li>Polycentric Pluralism</li></ul>
-<p>Each pattern is paired with an "Imagining Fungal Futures" chapter: mesh stability, endosymbiotic finance, adaptive myco-organizations, vote streaming, generosity networks and collective flourishing.</p>
+<p>Each pattern is paired with an "Imagining Fungal Futures" chapter: mesh stability, endosymbiotic finance, adaptive myco-organizations, vote streaming, generosity networks, and collective flourishing.</p>
 <p>If there is any hope for a transition away from extraction, domination, and planetary overshoot, towards regeneration, equity, and planetary healing, our economies must be realigned with nature's ecologies, and for that, we can't afford to ignore what mushrooms have to teach us.</p>
-<p><i>"MycoFi beautifully illustrates and underscores that mycelium's design is borne from the universe."</i> Paul Stamets, author of Mycelium Running</p>
-<p><i>"MycoFi is less about how to imitate them than how to join in the dance."</i> Douglas Rushkoff, Team Human</p>
-<p><i>"Nature is a magical long-term, stable code base... Let's listen together."</i> Amber Case, Calm Technology</p>
-<p>Second edition, with a foreword by Scott Morris. Free to read at mycofi.earth.</p>
+<h4>Praise for Exploring MycoFi</h4>
+<p><i>"MycoFi beautifully illustrates and underscores that mycelium's design is borne from the universe."</i><br>Paul Stamets, mycologist and author of <i>Mycelium Running</i></p>
+<p><i>"Fungi invite us to participate in a commons-based economy where resources are metabolized, shared, and regenerated simultaneously through the very same process. MycoFi is less about how to imitate them than how to join in the dance."</i><br>Douglas Rushkoff, author and host of <i>Team Human</i></p>
+<p><i>"Nature is a magical long-term, stable code base, with time for revisions and optimization. Hopefully, this work will provide another reminder that the answers have always been there. Let's listen together."</i><br>Amber Case, author of <i>Calm Technology</i></p>
+<p>Second edition, with a foreword by Scott Morris. Full color, 86 pages. Released under a Creative Commons Attribution-ShareAlike license.</p>
 ```
 
 Seven keyword slots (KDP backend; each up to 50 chars):
